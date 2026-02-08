@@ -10,7 +10,7 @@
 
 #include <curl/curl.h>
 
-// RapidJSON (header-only)
+// RapidJSON
 #include "external_rapidjson/include/rapidjson/document.h"
 
 using namespace std;
@@ -20,7 +20,6 @@ static void usage(const char* prog) {
     cerr << "Example: " << prog << " \"Tom Hanks\" 2\n";
 }
 
-// Collect curl response into a std::string
 static size_t write_cb(void* contents, size_t size, size_t nmemb, void* userp) {
     size_t total = size * nmemb;
     string* s = static_cast<string*>(userp);
@@ -28,7 +27,6 @@ static size_t write_cb(void* contents, size_t size, size_t nmemb, void* userp) {
     return total;
 }
 
-// URL-encode a node name (spaces, punctuation, etc.)
 static string url_encode(CURL* curl, const string& s) {
     char* enc = curl_easy_escape(curl, s.c_str(), static_cast<int>(s.size()));
     if (!enc) return "";
@@ -37,8 +35,7 @@ static string url_encode(CURL* curl, const string& s) {
     return out;
 }
 
-// Fetch neighbors via API: GET /neighbors/{node}
-// API base per assignment: http://hollywood-graph-crawler.bridgesuncc.org/neighbors/  :contentReference[oaicite:10]{index=10}
+// Fetch neighbors via API
 static vector<string> get_neighbors(const string& node) {
     const string BASE = "http://hollywood-graph-crawler.bridgesuncc.org/neighbors/";
 
@@ -77,7 +74,7 @@ static vector<string> get_neighbors(const string& node) {
         throw runtime_error("HTTP " + to_string(http_code) + " for node: " + node);
     }
 
-    // Parse JSON: {"neighbors":[...],"node":"Tom_Hanks"} example in PDF :contentReference[oaicite:11]{index=11}
+    // Parse JSON
     rapidjson::Document d;
     d.Parse(response.c_str());
     if (d.HasParseError() || !d.IsObject()) {
@@ -106,7 +103,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    // BFS requirements: queue + visited + expand up to depth limit :contentReference[oaicite:12]{index=12}
+    // BFS requirements
     auto t0 = chrono::high_resolution_clock::now();
 
     queue<pair<string,int>> q;
@@ -132,8 +129,8 @@ int main(int argc, char* argv[]) {
     auto t1 = chrono::high_resolution_clock::now();
     double sec = chrono::duration<double>(t1 - t0).count();
 
-    // Output: all visited nodes within depth :contentReference[oaicite:13]{index=13}
-    // Print nodes to stdout (one per line) and timing to stderr (mergesort/nbody style)
+    // Output: all visited nodes within depth
+    // Print nodes to stdout
     for (const auto& s : visited) {
         cout << s << "\n";
     }
